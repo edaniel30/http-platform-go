@@ -13,7 +13,7 @@ import (
 func TestContextCancellation(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 
-	t.Run("continues when context is not cancelled", func(t *testing.T) {
+	t.Run("continues when context is not canceled", func(t *testing.T) {
 		router := gin.New()
 		router.Use(ContextCancellation())
 
@@ -27,11 +27,11 @@ func TestContextCancellation(t *testing.T) {
 		req := httptest.NewRequestWithContext(context.Background(), "GET", "/test", nil)
 		router.ServeHTTP(w, req)
 
-		assert.True(t, handlerCalled, "handler should be called when context is not cancelled")
+		assert.True(t, handlerCalled, "handler should be called when context is not canceled")
 		assert.Equal(t, 200, w.Code)
 	})
 
-	t.Run("aborts when context is already cancelled", func(t *testing.T) {
+	t.Run("aborts when context is already canceled", func(t *testing.T) {
 		router := gin.New()
 		logger := logger.NewDefaultLogger()
 		router.Use(ErrorHandler(logger))
@@ -43,7 +43,7 @@ func TestContextCancellation(t *testing.T) {
 			c.String(200, "OK")
 		})
 
-		// Create a cancelled context
+		// Create a canceled context
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel() // Cancel immediately
 
@@ -52,7 +52,7 @@ func TestContextCancellation(t *testing.T) {
 		req = req.WithContext(ctx)
 		router.ServeHTTP(w, req)
 
-		assert.False(t, handlerCalled, "handler should not be called when context is cancelled")
+		assert.False(t, handlerCalled, "handler should not be called when context is canceled")
 		assert.Equal(t, 499, w.Code) // Client closed request
 	})
 }

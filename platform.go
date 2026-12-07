@@ -96,7 +96,7 @@ func New(cfg Config, opts ...Option) (*Platform, error) {
 		serviceName = cfg.Telemetry.ServiceName
 	}
 
-	router, err := router.NewGinRouter(router.RouterConfig{
+	ginRouter, err := router.NewGinRouter(router.RouterConfig{
 		Mode:                      cfg.Mode,
 		TrustedProxies:            cfg.TrustedProxies,
 		EnableTraceID:             cfg.EnableTraceID,
@@ -116,7 +116,7 @@ func New(cfg Config, opts ...Option) (*Platform, error) {
 
 	p := &Platform{
 		config:           cfg,
-		router:           router,
+		router:           ginRouter,
 		telemetryManager: tm,
 	}
 
@@ -124,7 +124,7 @@ func New(cfg Config, opts ...Option) (*Platform, error) {
 }
 
 // Start begins listening for HTTP requests
-// It starts the server and blocks until context is cancelled or an error occurs
+// It starts the server and blocks until context is canceled or an error occurs
 // Graceful shutdown is handled automatically with a 5-second timeout
 func (p *Platform) Start(ctx context.Context) error {
 	if err := p.validateNotStarted(); err != nil {
@@ -196,7 +196,7 @@ func (p *Platform) waitForShutdownSignal(ctx context.Context, quit chan os.Signa
 	case <-quit:
 		p.config.Logger.Info(ctx, "Shutdown signal received", map[string]any{})
 	case <-ctx.Done():
-		p.config.Logger.Info(ctx, "Context cancelled, shutting down", map[string]any{})
+		p.config.Logger.Info(ctx, "Context canceled, shutting down", map[string]any{})
 	case err := <-errChan:
 		return err
 	}

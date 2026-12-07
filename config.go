@@ -134,9 +134,9 @@ func WithMode(mode string) Option {
 // Example:
 //
 //	config.WithLogger(myLogger)
-func WithLogger(logger Logger) Option {
+func WithLogger(l Logger) Option {
 	return func(c *Config) {
-		c.Logger = logger
+		c.Logger = l
 	}
 }
 

@@ -27,12 +27,12 @@ import (
 // - Logs errors with appropriate severity levels and structured fields
 //
 // For more advanced error handling (e.g., database-specific errors), implement a custom error handler in your application
-func ErrorHandler(logger logger.Logger) gin.HandlerFunc {
+func ErrorHandler(log logger.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// Setup panic recovery
 		defer func() {
 			if err := recover(); err != nil {
-				handlePanic(c, err, logger)
+				handlePanic(c, err, log)
 			}
 		}()
 
@@ -42,13 +42,13 @@ func ErrorHandler(logger logger.Logger) gin.HandlerFunc {
 		// Handle any errors that were added during request processing
 		// Only handle the first error to avoid multiple responses
 		if len(c.Errors) > 0 {
-			handleBasicError(c, c.Errors[0].Err, logger)
+			handleBasicError(c, c.Errors[0].Err, log)
 		}
 	}
 }
 
 // handlePanic handles panics and converts them to appropriate error responses
-func handlePanic(ctx *gin.Context, err any, logger logger.Logger) {
+func handlePanic(ctx *gin.Context, err any, log logger.Logger) {
 	// Build log fields with request context
 	logFields := buildLogFields(ctx)
 
@@ -57,12 +57,12 @@ func handlePanic(ctx *gin.Context, err any, logger logger.Logger) {
 	case error:
 		logFields["panic"] = er.Error()
 		logFields["stack_trace"] = string(debug.Stack())
-		logger.Error(reqCtx, "Panic recovered", logFields)
-		handleBasicError(ctx, er, logger)
+		log.Error(reqCtx, "Panic recovered", logFields)
+		handleBasicError(ctx, er, log)
 	default:
 		logFields["panic"] = fmt.Sprintf("%v", err)
 		logFields["stack_trace"] = string(debug.Stack())
-		logger.Error(reqCtx, "Panic recovered (non-error type)", logFields)
+		log.Error(reqCtx, "Panic recovered (non-error type)", logFields)
 		// Set Content-Type header before sending response
 		ctx.Header("Content-Type", constants.ContentTypeJSON)
 		ctx.AbortWithStatusJSON(
@@ -80,7 +80,7 @@ func buildLogFields(ctx *gin.Context) map[string]any {
 
 // handleBasicError handles different types of errors and converts them to appropriate HTTP responses
 // This version only handles platform-specific errors, not database-specific errors
-func handleBasicError(ctx *gin.Context, err error, logger logger.Logger) {
+func handleBasicError(ctx *gin.Context, err error, log logger.Logger) {
 	// Build log fields with request context
 	logFields := buildLogFields(ctx)
 	logFields["error"] = err.Error()
@@ -94,11 +94,11 @@ func handleBasicError(ctx *gin.Context, err error, logger logger.Logger) {
 	}
 
 	// Log and respond
-	logAndRespondWithError(ctx, apiErr, logFields, logger)
+	logAndRespondWithError(ctx, apiErr, logFields, log)
 }
 
 // logAndRespondWithError logs the error and sends the API error response
-func logAndRespondWithError(ctx *gin.Context, apiErr *ApiError, logFields map[string]any, logger logger.Logger) {
+func logAndRespondWithError(ctx *gin.Context, apiErr *ApiError, logFields map[string]any, log logger.Logger) {
 	// Add error code and status to log
 	logFields["status"] = apiErr.Status
 	logFields["code"] = apiErr.Code
@@ -106,9 +106,9 @@ func logAndRespondWithError(ctx *gin.Context, apiErr *ApiError, logFields map[st
 	// Log based on severity
 	reqCtx := ctx.Request.Context()
 	if apiErr.Status >= 500 {
-		logger.Error(reqCtx, "Server error", logFields)
+		log.Error(reqCtx, "Server error", logFields)
 	} else {
-		logger.Warn(reqCtx, "Client error", logFields)
+		log.Warn(reqCtx, "Client error", logFields)
 	}
 
 	// Set Content-Type header before sending response
@@ -117,7 +117,7 @@ func logAndRespondWithError(ctx *gin.Context, apiErr *ApiError, logFields map[st
 }
 
 // mapStandardError handles standard library errors using errors.Is
-func mapStandardError(err error, additionalFields map[string]any) (*ApiError, map[string]any) {
+func mapStandardError(err error, additionalFields map[string]any) (apiErr *ApiError, fields map[string]any) {
 	if errors.Is(err, io.EOF) {
 		return NewApiError("Request body is empty", http.StatusBadRequest, "EmptyBody"), additionalFields
 	}
@@ -128,7 +128,7 @@ func mapStandardError(err error, additionalFields map[string]any) (*ApiError, ma
 
 	if errors.Is(err, context.Canceled) {
 		additionalFields["reason"] = "context_canceled"
-		return NewApiError("Request was cancelled by client", constants.StatusClientClosedRequest, "RequestCanceled"), additionalFields
+		return NewApiError("Request was canceled by client", constants.StatusClientClosedRequest, "RequestCanceled"), additionalFields
 	}
 
 	if errors.Is(err, context.DeadlineExceeded) {
@@ -143,7 +143,7 @@ func mapStandardError(err error, additionalFields map[string]any) (*ApiError, ma
 
 // mapErrorToApiError maps different error types to API errors with metadata
 // Returns: errorType, apiError, and additional log fields
-func mapErrorToApiError(err error) (*ApiError, map[string]any) {
+func mapErrorToApiError(err error) (apiErr *ApiError, fields map[string]any) {
 	additionalFields := map[string]any{}
 
 	// Check for custom error types using errors.As to support wrapped errors

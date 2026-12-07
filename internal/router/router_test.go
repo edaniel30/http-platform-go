@@ -1,6 +1,7 @@
 package router
 
 import (
+	"os"
 	"context"
 	"net/http/httptest"
 	"testing"
@@ -11,8 +12,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func init() {
+func TestMain(m *testing.M) {
 	gin.SetMode(gin.TestMode)
+	os.Exit(m.Run())
 }
 
 func TestNewGinRouter(t *testing.T) {

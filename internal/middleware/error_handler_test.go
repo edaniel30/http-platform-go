@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"os"
 	"context"
 	"encoding/json"
 	"errors"
@@ -18,8 +19,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func init() {
+func TestMain(m *testing.M) {
 	gin.SetMode(gin.TestMode)
+	os.Exit(m.Run())
 }
 
 func TestErrorHandler(t *testing.T) {
@@ -206,7 +208,7 @@ func TestMapStandardError(t *testing.T) {
 		apiErr, fields := mapStandardError(context.Canceled, map[string]any{})
 		assert.Equal(t, constants.StatusClientClosedRequest, apiErr.Status)
 		assert.Equal(t, "REQUEST_CANCELED", apiErr.Code)
-		assert.Equal(t, "Request was cancelled by client", apiErr.Message)
+		assert.Equal(t, "Request was canceled by client", apiErr.Message)
 		assert.Equal(t, "context_canceled", fields["reason"])
 	})
 

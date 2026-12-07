@@ -124,8 +124,8 @@ func (r *GinRouter) getRouterGroup() gin.IRouter {
 }
 
 // Use adds middleware to the router
-func (r *GinRouter) Use(middleware ...gin.HandlerFunc) {
-	r.getRouterGroup().Use(middleware...)
+func (r *GinRouter) Use(handlers ...gin.HandlerFunc) {
+	r.getRouterGroup().Use(handlers...)
 }
 
 // GET registers a GET route
@@ -170,8 +170,8 @@ func (r *GinRouter) Group(relativePath string, handlers ...gin.HandlerFunc) *Gin
 }
 
 // Use adds middleware to the group
-func (g *GinRouterGroup) Use(middleware ...gin.HandlerFunc) {
-	g.group.Use(middleware...)
+func (g *GinRouterGroup) Use(handlers ...gin.HandlerFunc) {
+	g.group.Use(handlers...)
 }
 
 // GET registers a GET route in the group
