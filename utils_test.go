@@ -75,9 +75,9 @@ func TestHeadersToMap(t *testing.T) {
 		{
 			name: "single value headers",
 			headers: http.Header{
-				"Content-Type":   []string{"application/json"},
-				"Authorization":  []string{"Bearer token123"},
-				"X-Request-Id":   []string{"abc-123"},
+				"Content-Type":  []string{"application/json"},
+				"Authorization": []string{"Bearer token123"},
+				"X-Request-Id":  []string{"abc-123"},
 			},
 			expected: map[string]string{
 				"Content-Type":  "application/json",
@@ -88,13 +88,13 @@ func TestHeadersToMap(t *testing.T) {
 		{
 			name: "multi-value headers - first value only",
 			headers: http.Header{
-				"Accept":         []string{"application/json", "text/plain", "*/*"},
-				"X-Custom":       []string{"value1", "value2"},
-				"Content-Type":   []string{"application/json"},
+				"Accept":       []string{"application/json", "text/plain", "*/*"},
+				"X-Custom":     []string{"value1", "value2"},
+				"Content-Type": []string{"application/json"},
 			},
 			expected: map[string]string{
 				"Accept":       "application/json", // Only first value
-				"X-Custom":     "value1",            // Only first value
+				"X-Custom":     "value1",           // Only first value
 				"Content-Type": "application/json",
 			},
 		},

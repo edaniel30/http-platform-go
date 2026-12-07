@@ -120,9 +120,9 @@ func TestNew(t *testing.T) {
 
 func TestNewValidationError(t *testing.T) {
 	tests := []struct {
-		name      string
-		config    Config
-		errorMsg  string
+		name     string
+		config   Config
+		errorMsg string
 	}{
 		{
 			name: "invalid port",
