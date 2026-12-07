@@ -1,9 +1,9 @@
 package router
 
 import (
-	"os"
 	"context"
 	"net/http/httptest"
+	"os"
 	"testing"
 
 	"github.com/edaniel30/http-platform-go/internal/logger"
