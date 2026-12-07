@@ -10,6 +10,7 @@ import (
 	"github.com/edaniel30/http-platform-go/internal/middleware"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/trace"
@@ -43,12 +44,13 @@ func TestTraceIDWithTelemetry(t *testing.T) {
 	})
 
 	log := &recordingLogger{}
-	router := NewGinRouter(RouterConfig{
+	router, err := NewGinRouter(RouterConfig{
 		Mode:          gin.TestMode,
 		EnableTraceID: true,
 		ServiceName:   "test-service",
 		Logger:        log,
 	})
+	require.NoError(t, err)
 
 	var spanTraceID, fromCtx string
 	router.GET("/fail", func(c *gin.Context) {

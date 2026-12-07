@@ -96,7 +96,7 @@ func New(cfg Config, opts ...Option) (*Platform, error) {
 		serviceName = cfg.Telemetry.ServiceName
 	}
 
-	router := router.NewGinRouter(router.RouterConfig{
+	router, err := router.NewGinRouter(router.RouterConfig{
 		Mode:                      cfg.Mode,
 		TrustedProxies:            cfg.TrustedProxies,
 		EnableTraceID:             cfg.EnableTraceID,
@@ -107,6 +107,12 @@ func New(cfg Config, opts ...Option) (*Platform, error) {
 		BasePath:                  cfg.BasePath,
 		Logger:                    cfg.Logger,
 	})
+	if err != nil {
+		if tm != nil {
+			_ = tm.Shutdown(context.Background()) //nolint:errcheck // New already fails with the router error
+		}
+		return nil, newConfigFieldError("TrustedProxies", err.Error())
+	}
 
 	p := &Platform{
 		config:           cfg,

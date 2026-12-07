@@ -8,6 +8,7 @@ import (
 	"github.com/edaniel30/http-platform-go/internal/logger"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func init() {
@@ -24,7 +25,8 @@ func TestNewGinRouter(t *testing.T) {
 			Logger:                    logger.NewDefaultLogger(),
 		}
 
-		router := NewGinRouter(cfg)
+		router, err := NewGinRouter(cfg)
+		require.NoError(t, err)
 
 		assert.NotNil(t, router)
 		assert.NotNil(t, router.engine)
@@ -42,6 +44,17 @@ func TestNewGinRouter(t *testing.T) {
 		assert.Equal(t, 200, w.Code)
 		assert.Equal(t, "success", w.Body.String())
 	})
+
+	t.Run("fails on an invalid trusted proxy", func(t *testing.T) {
+		router, err := NewGinRouter(RouterConfig{
+			Mode:           gin.TestMode,
+			TrustedProxies: []string{"not-an-ip"},
+			Logger:         logger.NewDefaultLogger(),
+		})
+
+		assert.Error(t, err)
+		assert.Nil(t, router)
+	})
 }
 
 func TestGinRouterHTTPMethods(t *testing.T) {
@@ -49,7 +62,8 @@ func TestGinRouterHTTPMethods(t *testing.T) {
 		Mode:   gin.TestMode,
 		Logger: logger.NewDefaultLogger(),
 	}
-	router := NewGinRouter(cfg)
+	router, err := NewGinRouter(cfg)
+	require.NoError(t, err)
 
 	handler := func(c *gin.Context) {
 		c.String(200, "OK")
@@ -104,7 +118,8 @@ func TestGinRouterHTTPMethodsWithBasePath(t *testing.T) {
 		BasePath: "/api/v1",
 		Logger:   logger.NewDefaultLogger(),
 	}
-	router := NewGinRouter(cfg)
+	router, err := NewGinRouter(cfg)
+	require.NoError(t, err)
 
 	// Register a test route
 	router.GET("/users", func(c *gin.Context) {
@@ -126,7 +141,8 @@ func TestGinRouterGroup(t *testing.T) {
 		Mode:   gin.TestMode,
 		Logger: logger.NewDefaultLogger(),
 	}
-	router := NewGinRouter(cfg)
+	router, err := NewGinRouter(cfg)
+	require.NoError(t, err)
 
 	t.Run("create group", func(t *testing.T) {
 		group := router.Group("/api")
@@ -169,7 +185,8 @@ func TestGinRouterGroupWithBasePath(t *testing.T) {
 		BasePath: "/api",
 		Logger:   logger.NewDefaultLogger(),
 	}
-	router := NewGinRouter(cfg)
+	router, err := NewGinRouter(cfg)
+	require.NoError(t, err)
 
 	// Create group under base path
 	users := router.Group("/users")
@@ -192,7 +209,8 @@ func TestGinRouterGroupMiddleware(t *testing.T) {
 		Mode:   gin.TestMode,
 		Logger: logger.NewDefaultLogger(),
 	}
-	router := NewGinRouter(cfg)
+	router, err := NewGinRouter(cfg)
+	require.NoError(t, err)
 
 	middlewareCalled := false
 
@@ -220,7 +238,8 @@ func TestGinRouterMiddleware(t *testing.T) {
 		Mode:   gin.TestMode,
 		Logger: logger.NewDefaultLogger(),
 	}
-	router := NewGinRouter(cfg)
+	router, err := NewGinRouter(cfg)
+	require.NoError(t, err)
 
 	middlewareCalled := false
 
@@ -247,7 +266,8 @@ func TestGinRouterGroupHTTPMethods(t *testing.T) {
 		Mode:   gin.TestMode,
 		Logger: logger.NewDefaultLogger(),
 	}
-	router := NewGinRouter(cfg)
+	router, err := NewGinRouter(cfg)
+	require.NoError(t, err)
 	group := router.Group("/api")
 
 	handler := func(c *gin.Context) {
