@@ -48,7 +48,8 @@ type RouterConfig struct {
 
 // newGinRouter creates a new Gin router with the given configuration.
 // It initializes the Gin engine, applies middleware in the correct order, and sets up the base path if configured.
-func NewGinRouter(cfg RouterConfig) *GinRouter {
+// It fails when a trusted proxy is neither an IP nor a CIDR.
+func NewGinRouter(cfg RouterConfig) (*GinRouter, error) {
 	// Set gin mode
 	gin.SetMode(cfg.Mode)
 
@@ -57,7 +58,9 @@ func NewGinRouter(cfg RouterConfig) *GinRouter {
 
 	// Set trusted proxies
 	if cfg.TrustedProxies != nil {
-		_ = engine.SetTrustedProxies(cfg.TrustedProxies)
+		if err := engine.SetTrustedProxies(cfg.TrustedProxies); err != nil {
+			return nil, err
+		}
 	}
 
 	// Apply middleware to engine first
@@ -104,7 +107,7 @@ func NewGinRouter(cfg RouterConfig) *GinRouter {
 		router.baseGroup = engine.Group(cfg.BasePath)
 	}
 
-	return router
+	return router, nil
 }
 
 // Handler returns the underlying http.Handler
@@ -121,8 +124,8 @@ func (r *GinRouter) getRouterGroup() gin.IRouter {
 }
 
 // Use adds middleware to the router
-func (r *GinRouter) Use(middleware ...gin.HandlerFunc) {
-	r.getRouterGroup().Use(middleware...)
+func (r *GinRouter) Use(handlers ...gin.HandlerFunc) {
+	r.getRouterGroup().Use(handlers...)
 }
 
 // GET registers a GET route
@@ -167,8 +170,8 @@ func (r *GinRouter) Group(relativePath string, handlers ...gin.HandlerFunc) *Gin
 }
 
 // Use adds middleware to the group
-func (g *GinRouterGroup) Use(middleware ...gin.HandlerFunc) {
-	g.group.Use(middleware...)
+func (g *GinRouterGroup) Use(handlers ...gin.HandlerFunc) {
+	g.group.Use(handlers...)
 }
 
 // GET registers a GET route in the group

@@ -77,38 +77,32 @@ func main() {
 
 	// Users routes
 	users := platform.Group("/users")
-	{
-		users.GET("", listUsersHandler)
-		users.GET("/:id", getUserHandler)
-		users.POST("", createUserHandler)
-		users.PUT("/:id", updateUserHandler)
-		users.DELETE("/:id", deleteUserHandler)
-	}
+	users.GET("", listUsersHandler)
+	users.GET("/:id", getUserHandler)
+	users.POST("", createUserHandler)
+	users.PUT("/:id", updateUserHandler)
+	users.DELETE("/:id", deleteUserHandler)
 
 	// Products routes
 	products := platform.Group("/products")
-	{
-		products.GET("", func(c *gin.Context) {
-			c.JSON(200, gin.H{
-				"products": []gin.H{
-					{"id": 1, "name": "Product A", "price": 100},
-					{"id": 2, "name": "Product B", "price": 200},
-				},
-			})
+	products.GET("", func(c *gin.Context) {
+		c.JSON(200, gin.H{
+			"products": []gin.H{
+				{"id": 1, "name": "Product A", "price": 100},
+				{"id": 2, "name": "Product B", "price": 200},
+			},
 		})
-	}
+	})
 
 	// Admin routes
 	admin := platform.Group("/admin")
-	{
-		admin.GET("/stats", func(c *gin.Context) {
-			c.JSON(200, gin.H{
-				"total_requests": 1234,
-				"active_users":   56,
-				"uptime_hours":   24,
-			})
+	admin.GET("/stats", func(c *gin.Context) {
+		c.JSON(200, gin.H{
+			"total_requests": 1234,
+			"active_users":   56,
+			"uptime_hours":   24,
 		})
-	}
+	})
 
 	// Start server
 	log.Printf("Server starting on http://localhost:%d\n", 8081)

@@ -334,7 +334,7 @@ func (p *Platform) createHTTPServer() *http.Server { ... }
 func (p *Platform) validateNotStarted() error { ... }
 ```
 
-### Import Order (enforced by `goimports`)
+### Import Order
 
 ```go
 import (
@@ -353,11 +353,7 @@ import (
 )
 ```
 
-Configured in `.golangci.yml`:
-```yaml
-goimports:
-  local-prefixes: github.com/edaniel30/http-platform-go
-```
+Not enforced: `.golangci.yml` enables no import formatter (`goimports`, `gci`), so keep this order by hand.
 
 ## Testing Strategy
 
@@ -616,7 +612,7 @@ make test-race               # Race condition detection
 # Cleanup
 make clean                   # Remove coverage files
 
-# Linting (automatic via pre-commit)
+# Linting (pre-commit and CI, same pinned version as ci.yml)
 golangci-lint run            # Manual linting
 ```
 
