@@ -148,6 +148,19 @@ func TestNewValidationError(t *testing.T) {
 			},
 			errorMsg: "Mode must be 'debug', 'release', or 'test'",
 		},
+		{
+			name: "invalid trusted proxy",
+			config: Config{
+				Port:           8080,
+				Mode:           "debug",
+				Logger:         logger.NewDefaultLogger(),
+				ReadTimeout:    30,
+				WriteTimeout:   30,
+				IdleTimeout:    60,
+				TrustedProxies: []string{"not-an-ip"},
+			},
+			errorMsg: "not-an-ip",
+		},
 	}
 
 	for _, tt := range tests {
