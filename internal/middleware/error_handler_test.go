@@ -1,12 +1,12 @@
 package middleware
 
 import (
-	"os"
 	"context"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http/httptest"
+	"os"
 	"reflect"
 	"testing"
 

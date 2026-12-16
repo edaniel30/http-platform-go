@@ -263,7 +263,7 @@ func basicLogger(logger Logger, mode string) gin.HandlerFunc {
 				logger.Error(ctx, "Request completed with server error", fields)
 			case status >= 400:
 				logger.Warn(ctx, "Request completed with client error", fields)
-			// Don't log successful requests in release mode
+				// Don't log successful requests in release mode
 			}
 		} else {
 			// In debug/test mode, log everything
